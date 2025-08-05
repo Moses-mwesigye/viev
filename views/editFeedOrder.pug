@@ -1,0 +1,48 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    title Edit Feed Order | Young4ChickS
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    link(href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css", rel="stylesheet")
+    link(rel="stylesheet", href="/custReg.css")
+  body
+    .container.mt-5
+      h2.text-success.fw-bold Edit Feed Order
+      if order
+        form(action="/edit-feed-order/" + order._id, method="POST", class="mt-4")
+          .mb-3
+            label.form-label(for="farmerName") Farmer Name
+            input.form-control(type="text", name="farmerName", id="farmerName", value=order.farmerName, required)
+          .mb-3
+            label.form-label(for="farmerPhone") Phone
+            input.form-control(type="text", name="farmerPhone", id="farmerPhone", value=order.farmerPhone, required)
+          .mb-3
+            label.form-label(for="feedType") Feed Type
+            input.form-control(type="text", name="feedType", id="feedType", value=order.feedType, required)
+          .mb-3
+            label.form-label(for="quantity") Quantity
+            input.form-control(type="number", name="quantity", id="quantity", value=order.quantity, min="1", required)
+          .mb-3
+            label.form-label(for="unitCost") Unit Cost
+            input.form-control(type="number", name="unitCost", id="unitCost", value=order.unitCost, min="0", required)
+          .mb-3
+            label.form-label(for="totalCost") Total Cost
+            input.form-control(type="number", name="totalCost", id="totalCost", value=order.totalCost, min="0", required)
+          .mb-3
+            label.form-label(for="paymentMethod") Payment Method
+            input.form-control(type="text", name="paymentMethod", id="paymentMethod", value=order.paymentMethod, required)
+          .mb-3
+            label.form-label(for="requestDate") Request Date
+            input.form-control(type="date", name="requestDate", id="requestDate", value=order.requestDate ? order.requestDate.toISOString().substring(0,10) : '', required)
+          .mb-3
+            label.form-label(for="status") Status
+            select.form-select(name="status", id="status")
+              option(value="Pending", selected=order.status==='Pending') Pending
+              option(value="Approved", selected=order.status==='Approved') Approved
+              option(value="Cancelled", selected=order.status==='Cancelled') Cancelled
+          button.btn.btn-success(type="submit") Save Changes
+          a.btn.btn-secondary.ms-2(href="/feedstock") Cancel
+      else
+        p.text-danger Order not found.
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")

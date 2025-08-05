@@ -10,13 +10,13 @@ html(lang="en")
     // Navbar
     nav.navbar.navbar-expand-lg.navbar-dark.bg-success.sticky-top
       .container-fluid
-        a.navbar-brand.fw-bold(href="#") Young4ChickS - Agent
+        a.navbar-brand.fw-bold(href="farmerDash") Young4ChickS - Agent
         button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#navbarNav")
           span.navbar-toggler-icon
         #navbarNav.collapse.navbar-collapse
           ul.navbar-nav.ms-auto
             li.nav-item
-              a.nav-link(href="/feedsrequest") Request Feed
+              a.nav-link(href="/feedsRequest") Request Feed
             li.nav-item
               a.nav-link.active(href="/feedstock") View Orders
 
@@ -70,8 +70,35 @@ html(lang="en")
               th Request Date
               th Status
               th Action
-          tbody#feedOrdersTable
-            // Orders rows populated by JS
+          tbody
+            if feedRequests && feedRequests.length
+              each order in feedRequests
+                tr
+                  td= order.farmerName
+                  td= order.farmerPhone
+                  td= order.feedType
+                  td= order.quantity
+                  td= order.unitCost
+                  td= order.totalCost
+                  td= order.paymentMethod
+                  td= order.requestDate ? order.requestDate.toLocaleDateString ? order.requestDate.toLocaleDateString() : order.requestDate : ''
+                  td= order.status || 'Pending'
+                  td.d-flex.gap-2
+                    // Update Status Dropdown
+                    form(action="/update-order-status/" + order._id, method="POST", style="display:inline-block;")
+                      select.form-select.form-select-sm(name="status", onchange="this.form.submit()")
+                        option(value="Pending", selected=order.status==='Pending') Pending
+                        option(value="Approved", selected=order.status==='Approved') Approved
+                        option(value="Cancelled", selected=order.status==='Cancelled') Cancelled
+                    // Update Button (redirects to edit form)
+                    form(action="/edit-feed-order/" + order._id, method="GET", style="display:inline-block;")
+                      button.btn.btn-warning.btn-sm(type="submit") Update
+                    // Delete Button
+                    form(action="/delete-feed-order/" + order._id, method="POST", style="display:inline-block;", onsubmit="return confirm('Are you sure you want to delete this order?');")
+                      button.btn.btn-danger.btn-sm(type="submit") Delete
+            else
+              tr
+                td(colspan="10") No feed orders found.
           tfoot
             tr
               td(colspan="10")

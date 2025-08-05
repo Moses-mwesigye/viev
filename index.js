@@ -1,3 +1,4 @@
+
 // 1.Dependencies
 const express = require("express");
 const dotenv = require("dotenv").config();
@@ -16,7 +17,11 @@ const expressSession = require("express-session")({
 const chickStockReqRoutes = require("./routes/chickStockReqRoutes.js");
 const farmerRegisterRoutes = require("./routes/farmerRegisterRoutes.js");
 const feedsRoutes= require("./routes/feedsRoutes.js");
-
+const signup = require('./routes/signup');
+const users = require('./models/users');
+const authRoutes = require('./routes/authRoutes');
+const usersroutes = require('./routes/usersroutes')
+const pageroutes = require('./routes/pageroutes.js')
 
 const PORT = process.env.PORT || 3000;
 
@@ -60,6 +65,10 @@ passport.deserializeUser(User.deserializeUser());*/
 app.use("/", chickStockReqRoutes);
 app.use("/",farmerRegisterRoutes);
 app.use("/",feedsRoutes);
+app.use('/signup', signup);
+app.use('/', authRoutes);
+app.use('/', usersroutes)
+app.use('/', pageroutes)
 
 
 app.listen(PORT, () => {

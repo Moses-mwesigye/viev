@@ -1,0 +1,42 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    title Edit Chick Order | Young4ChickS
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    link(href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css", rel="stylesheet")
+    link(rel="stylesheet", href="/custReg.css")
+  body
+    .container.mt-5
+      h2.text-success.fw-bold Edit Chick Order
+      if order
+        form(action="/edit-chick-order/" + order._id, method="POST", class="mt-4")
+          .mb-3
+            label.form-label(for="FarmerType") Type of Farmer
+            input.form-control(type="text", name="FarmerType", id="FarmerType", value=order.FarmerType, required)
+          .mb-3
+            label.form-label(for="chickType") Chick Type
+            input.form-control(type="text", name="chickType", id="chickType", value=order.chickType, required)
+          .mb-3
+            label.form-label(for="chickCategory") Category
+            input.form-control(type="text", name="chickCategory", id="chickCategory", value=order.chickCategory, required)
+          .mb-3
+            label.form-label(for="numChicks") Number of Chicks
+            input.form-control(type="number", name="numChicks", id="numChicks", value=order.numChicks, min="1", required)
+          .mb-3
+            label.form-label(for="chickAge") Age (days)
+            input.form-control(type="number", name="chickAge", id="chickAge", value=order.chickAge, min="0", required)
+          .mb-3
+            label.form-label(for="dateAdded") Date Added
+            input.form-control(type="date", name="dateAdded", id="dateAdded", value=order.dateAdded ? order.dateAdded.toISOString().substring(0,10) : '', required)
+          .mb-3
+            label.form-label(for="status") Status
+            select.form-select(name="status", id="status")
+              option(value="Pending", selected=order.status==='Pending') Pending
+              option(value="Approved", selected=order.status==='Approved') Approved
+              option(value="Cancelled", selected=order.status==='Cancelled') Cancelled
+          button.btn.btn-success(type="submit") Save Changes
+          a.btn.btn-secondary.ms-2(href="/chickorders") Cancel
+      else
+        p.text-danger Order not found.
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")

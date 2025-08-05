@@ -3,14 +3,52 @@ const router = express.Router();
 const feedsModel = require("../models/feedsModel"); //feed requests
 const FeedStock = require('../models/FeedStock');       // Feed inventory
 
+// Delete feed order
+router.post('/delete-feed-order/:id', async (req, res) => {
+  try {
+    await feedsModel.findByIdAndDelete(req.params.id);
+    req.flash('success', 'Feed order deleted successfully.');
+    res.redirect('/feedstock');
+  } catch (err) {
+    console.error('Failed to delete feed order:', err.message);
+    req.flash('error', 'Failed to delete feed order.');
+    res.redirect('/feedstock');
+  }
+});
+
+// Show edit feed order form
+router.get('/edit-feed-order/:id', async (req, res) => {
+  try {
+    const order = await feedsModel.findById(req.params.id).lean();
+    if (!order) return res.status(404).send('Order not found');
+    res.render('editFeedOrder', { order });
+  } catch (err) {
+    console.error('Failed to load edit form:', err.message);
+    res.status(500).send('Failed to load edit form.');
+  }
+});
+
+// Handle update feed order
+router.post('/edit-feed-order/:id', async (req, res) => {
+  try {
+    await feedsModel.findByIdAndUpdate(req.params.id, req.body);
+    req.flash('success', 'Feed order updated successfully.');
+    res.redirect('/feedstock');
+  } catch (err) {
+    console.error('Failed to update feed order:', err.message);
+    req.flash('error', 'Failed to update feed order.');
+    res.redirect('/feedstock');
+  }
+});
+
 
 // Show the feeds request form
-router.get('/feedsrequest', (req, res) => {
-    res.render('feedsReq'); // Use the correct Pug file name
+router.get('/feedsRequest', (req, res) => {
+    res.render('feedsRequest')
 });
 
 // Handle POST request to /feedsrequest when the form is submitted
-router.post('/feedsrequest', async (req, res) => {
+router.post('/feedsRequest', async (req, res) => {
   try {
     const { farmerName, farmerPhone, feedType, quantity, paymentMethod, requestDate } = req.body;
 
@@ -96,7 +134,7 @@ router.post('/update-feed-stock', async (req, res) => {
     );
 
     if (!stock) {
-      return res.status(404).send('Feed not found.');
+    res.render('feedsRequest')
     }
 
     // After successful update, you can redirect back to the feedstock page

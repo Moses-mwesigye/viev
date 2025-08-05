@@ -7,28 +7,34 @@ let ordersData = [];
       loadFeedOrders();
     };
 
-    // Load inventory from API
+    // Load inventory from localStorage
     function loadFeedStock() {
-      fetch('/api/feed-stock')
-        .then(res => res.json())
-        .then(data => {
-          const table = document.getElementById('feedStockTable');
-          table.innerHTML = '';
-          data.forEach(feed => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-              <td>${feed.feedType}</td>
-              <td>${feed.quantity}</td>
-              <td>
-                <button class="btn btn-sm btn-outline-primary" onclick="showEditStockModal('${feed._id}', '${feed.feedType}', ${feed.quantity})">
-                  Edit
-                </button>
-              </td>
-            `;
-            table.appendChild(row);
-          });
-        })
-        .catch(err => console.error('Failed to load feed stock', err));
+      const defaultStock = [
+        { feedType: 'Finisher', quantity: 20 },
+        { feedType: 'Grower', quantity: 20 },
+        { feedType: 'Layer Mash', quantity: 20 },
+        { feedType: 'Starter', quantity: 20 }
+      ];
+      let stock = JSON.parse(localStorage.getItem('feedStock')) || defaultStock;
+      // Save default if not present
+      if (!localStorage.getItem('feedStock')) {
+        localStorage.setItem('feedStock', JSON.stringify(stock));
+      }
+      const table = document.getElementById('feedStockTable');
+      table.innerHTML = '';
+      stock.forEach(feed => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${feed.feedType}</td>
+          <td>${feed.quantity}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" onclick="openEditModal('${feed.feedType}', ${feed.quantity})">
+              Update
+            </button>
+          </td>
+        `;
+        table.appendChild(row);
+      });
     }
 
     // Load feed orders from API
@@ -88,34 +94,24 @@ let ordersData = [];
     }
 
     // Show modal to edit feed stock quantity
-    function showEditStockModal(id, feedType, quantity) {
-      document.getElementById('editFeedId').value = id;
+    function openEditModal(feedType, quantity) {
+      document.getElementById('editFeedId').value = feedType;
       document.getElementById('editFeedType').value = feedType;
       document.getElementById('editFeedQuantity').value = quantity;
       editFeedModal.show();
     }
 
-    // Submit the updated feed stock quantity to backend
+    // Submit the updated feed stock quantity to localStorage
     function submitStockUpdate(event) {
       event.preventDefault();
-      const id = document.getElementById('editFeedId').value;
+      const feedType = document.getElementById('editFeedId').value;
       const newQuantity = parseInt(document.getElementById('editFeedQuantity').value);
-
-      fetch(`/api/feed-stock/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity: newQuantity })
-      })
-        .then(res => {
-          if (!res.ok) return res.json().then(data => { throw new Error(data.error || 'Failed to update feed stock'); });
-          return res.json();
-        })
-        .then(() => {
-          editFeedModal.hide();
-          loadFeedStock();
-          alert('✅ Feed quantity updated');
-        })
-        .catch(err => alert('❌ ' + err.message));
+      let stock = JSON.parse(localStorage.getItem('feedStock')) || [];
+      stock = stock.map(feed => feed.feedType === feedType ? { ...feed, quantity: newQuantity } : feed);
+      localStorage.setItem('feedStock', JSON.stringify(stock));
+      editFeedModal.hide();
+      loadFeedStock();
+      alert('✅ Feed quantity updated');
     }
 
     // Update order status: Approve or Cancel

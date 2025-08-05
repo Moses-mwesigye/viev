@@ -10,19 +10,19 @@ html(lang="en")
     // Navbar
     nav.navbar.navbar-expand-lg.navbar-dark.bg-success.sticky-top
       .container-fluid
-        a.navbar-brand.fw-bold(href="#") 🐥 Young4ChickS
+        a.navbar-brand.fw-bold(href="farmerDash") 🐥 Young4ChickS
         button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#navbarNav")
           span.navbar-toggler-icon
         #navbarNav.collapse.navbar-collapse
           ul.navbar-nav.ms-auto
             li.nav-item
-              a.nav-link.active(href="#") Dashboard
+              a.nav-link.active(href="/farmerDash") Dashboard
             li.nav-item
-              a.nav-link(href="feedsRequest.html") Request Feeds
+              a.nav-link(href="/feedsRequest") Request Feeds
             li.nav-item
-              a.nav-link(href="chickStockReq.html") Request Chicks
+              a.nav-link(href="/chickrequest") Request Chicks
             li.nav-item
-              a.nav-link(href="login.html", onclick="logout()") Logout
+              a.nav-link(href="/") Logout
     // Welcome Section
     .container.text-center.dashboard-header
       h2.text-success.fw-bold Welcome,Our Esteemed Customer!👩‍🌾
@@ -38,12 +38,12 @@ html(lang="en")
             .card-body.text-center
               h5.card-title Request Chicks
               p.card-text Order starter or returning batch chicks based on your farmer type.
-              a.btn.btn-success(href="chickStockReq.pug") Request Now
+              a.btn.btn-success(href="/chickrequest") Request Now
         // Request Feeds
         .col-md-6
           .card.shadow-sm.border-success
             .card-body.text-center
               h5.card-title Request Feeds
               p.card-text Get poultry feeds (Starter, Grower, Finisher) delivered soon.
-              a.btn.btn-success(href="feedsReq.pug") Order Feeds
+              a.btn.btn-success(href="/feedsRequest") Order Feeds
     script(src="farmerDb.js")
